@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hyperbilirubinemia | Neonatal Jaundice | Pillitteri MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Active recall – forced with !important for reliable hiding */
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1 !important;
+            color: transparent !important;
+            border-radius: 0.375rem !important;
+            padding: 0 0.25rem !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s, color 0.2s !important;
+            box-shadow: inset 0 0 0 1px #94a3b8 !important;
+            display: inline-block !important;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047 !important;
+            color: #1e293b !important;
+            box-shadow: none !important;
+        }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .flip-card {
+            background-color: transparent;
+            height: 200px;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 1rem;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .flip-card-front { background-color: #1e293b; color: white; }
+        .flip-card-back { background-color: #d97706; color: white; transform: rotateY(180deg); }
+        .jaundice-table th { background-color: #b45309; color: white; }
+        .progress-bar { background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%); height: 6px; border-radius: 3px; }
+    </style>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { bili: { light: '#fffbeb', DEFAULT: '#d97706', dark: '#92400e' } } } } }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-bili-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-hand-holding-heart mr-2 text-bili-light"></i> Hyperbilirubinemia
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-bili-dark to-bili text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-hand-holding-heart text-bili-light mr-2"></i> Neonatal Hyperbilirubinemia</h1>
+            <p class="text-sm text-slate-300 mt-1 font-medium">Jaundice · Management · Nursing Care</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-bili-light text-bili-dark border-r-4 border-bili-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Physiology</button></li>
+                <li><button onclick="showSection('causes')" id="btn-causes" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-triangle-exclamation w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Causes & Risk Factors</button></li>
+                <li><button onclick="showSection('assessment')" id="btn-assessment" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Assessment & Diagnosis</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-syringe w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Phototherapy & Exchange Transfusion</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Complications</button></li>
+                <li><button onclick="showSection('prevention')" id="btn-prevention" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-shield-heart w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prevention & Parent Education</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Review</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-bili mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-bili"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+
+            <!-- HOME Section -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-bili-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-hand-holding-heart text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-bili-light mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">Neonatal Hyperbilirubinemia<br>Jaundice in the Newborn</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">"Jaundice occurs in 60% of term and 80% of preterm newborns. Early detection and treatment prevent bilirubin‑induced neurologic dysfunction." – Pillitteri</p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+                            <div class="stat-card bg-amber-500/20 p-3 rounded-2xl"><span class="font-black">60–80%</span><br><span class="text-xs">newborns have jaundice</span></div>
+                            <div class="stat-card bg-amber-500/20 p-3 rounded-2xl"><span class="font-black">~5%</span><br><span class="text-xs">require phototherapy</span></div>
+                            <div class="stat-card bg-amber-500/20 p-3 rounded-2xl"><span class="font-black">&lt;1%</span><br><span class="text-xs">need exchange transfusion</span></div>
+                            <div class="stat-card bg-amber-500/20 p-3 rounded-2xl"><span class="font-black">20 mg/dL</span><br><span class="text-xs">kernicterus risk threshold</span></div>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="mt-10 bg-bili hover:bg-bili-dark text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto">
+                            Begin Lecture <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Definition & Physiology -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-bili pb-3"><i class="fa-solid fa-droplet text-bili mr-4"></i> Definition & Physiology</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-amber-50 p-5 rounded-xl">
+                            <p><span class="font-bold">Hyperbilirubinemia:</span> <span class="reveal-text">Elevation of serum bilirubin (>5 mg/dL) causing yellow discoloration of skin and sclera.</span></p>
+                            <p class="mt-3"><span class="font-bold">Physiologic jaundice:</span> <span class="reveal-text">Appears after 24 hours, peaks at day 3–5 in term infants, resolves by day 14. Due to immature hepatic conjugation and increased RBC breakdown.</span></p>
+                            <p><span class="font-bold">Pathologic jaundice:</span> <span class="reveal-text">Appears in first 24 hours, rapid rise (>0.5 mg/dL/hr), total bilirubin >95th percentile, or persists >2 weeks.</span></p>
+                        </div>
+                        <div>
+                            <canvas id="biliGraph" width="400" height="200" class="w-full h-auto bg-slate-50 p-2 rounded-xl shadow-inner"></canvas>
+                            <p class="text-xs text-center mt-2">Typical bilirubin curve: physiologic vs pathologic</p>
+                        </div>
+                    </div>
+                    <div class="flip-card mt-6 w-full max-w-sm mx-auto">
+                        <div class="flip-card-inner"><div class="flip-card-front"><i class="fa-regular fa-lightbulb text-3xl mb-2"></i>Why are newborns prone to jaundice?</div><div class="flip-card-back">Higher RBC mass, shorter RBC lifespan, immature UDP‑glucuronosyltransferase, and enterohepatic circulation.</div></div>
+                    </div>
+                    <button onclick="openQuiz('definition')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Take Quiz → Unlock Causes & Risk Factors</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Causes & Risk Factors -->
+            <section id="causes" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Causes & Risk Factors</h2>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-amber-50 p-4 rounded-xl">
+                            <p class="font-bold">Physiologic (normal):</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Immature liver conjugation</span></li><li><span class="reveal-text">Increased RBC turnover</span></li><li><span class="reveal-text">Delayed meconium passage</span></li></ul>
+                            <p class="font-bold mt-2">Pathologic causes:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Hemolytic disease (ABO/Rh incompatibility, G6PD deficiency)</span></li><li><span class="reveal-text">Breastfeeding failure jaundice (poor intake, dehydration)</span></li><li><span class="reveal-text">Breast milk jaundice (after day 3–5, up to 12 weeks)</span></li><li><span class="reveal-text">Sepsis, hypothyroidism, Crigler‑Najjar syndrome</span></li></ul>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-xl">
+                            <p class="font-bold">Risk factors for severe hyperbilirubinemia:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Prematurity (<37 weeks)</span></li><li><span class="reveal-text">East Asian or Mediterranean descent</span></li><li><span class="reveal-text">Sibling history of phototherapy</span></li><li><span class="reveal-text">Cephalohematoma or bruising</span></li><li><span class="reveal-text">Exclusive breastfeeding with poor latch/weight loss &gt;10%</span></li></ul>
+                        </div>
+                    </div>
+                    <div class="flip-card mt-4"><div class="flip-card-inner"><div class="flip-card-front">Most common cause of hemolytic jaundice in newborns</div><div class="flip-card-back">ABO incompatibility (mother O, infant A or B).</div></div></div>
+                    <button onclick="openQuiz('causes')" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Quiz → Unlock Assessment & Diagnosis</button>
+                </div>
+            </section>
+
+            <!-- Section 3: Assessment & Diagnosis -->
+            <section id="assessment" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Assessment & Diagnosis</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <p class="font-bold">Clinical assessment (Kramer's zones):</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Zone 1: face and neck (≈5–6 mg/dL)</span></li><li><span class="reveal-text">Zone 2: upper chest (≈8–9 mg/dL)</span></li><li><span class="reveal-text">Zone 3: abdomen (≈10–12 mg/dL)</span></li><li><span class="reveal-text">Zone 4: arms and thighs (≈12–15 mg/dL)</span></li><li><span class="reveal-text">Zone 5: palms and soles (>15 mg/dL)</span></li></ul>
+                        </div>
+                        <div>
+                            <p class="font-bold">Diagnostic tests:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Transcutaneous bilirubin (TcB) – screening</span></li><li><span class="reveal-text">Total serum bilirubin (TSB) – gold standard</span></li><li><span class="reveal-text">Direct vs indirect bilirubin fractionation</span></li><li><span class="reveal-text">Coombs test (direct antiglobulin) for hemolysis</span></li><li><span class="reveal-text">Reticulocyte count, hemoglobin, smear</span></li></ul>
+                            <p class="font-bold mt-2">Phototherapy thresholds (AAP 2022, mg/dL):</p>
+                            <table class="w-full text-xs border mt-1">
+                                <thead class="bg-amber-100"><tr><th>Age (hrs)</th><th>Low risk</th><th>High risk</th></tr></thead>
+                                <tbody><tr><td>24</td><td class="reveal-text">9.5</td><td class="reveal-text">7.5</td></tr><tr><td>48</td><td class="reveal-text">12.5</td><td class="reveal-text">10.5</td></tr><tr><td>72</td><td class="reveal-text">15</td><td class="reveal-text">12.5</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('assessment')" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Quiz → Unlock Phototherapy & Exchange</button>
+                </div>
+            </section>
+
+            <!-- Section 4: Phototherapy & Exchange Transfusion -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Phototherapy & Exchange Transfusion</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <p class="font-bold">Phototherapy:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Wavelength 430–490 nm (blue light)</span></li><li><span class="reveal-text">Converts bilirubin to water‑soluble lumirubin (excreted in stool/urine)</span></li><li><span class="reveal-text">Double surface vs fiberoptic blanket</span></li><li><span class="reveal-text">Nursing: eyes covered, maximize skin exposure, monitor temperature, hydration, stool output</span></li></ul>
+                        </div>
+                        <div>
+                            <p class="font-bold">Exchange transfusion:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Indicated when TSB fails phototherapy or at levels approaching exchange threshold</span></li><li><span class="reveal-text">Double volume exchange (≈170 mL/kg) removes sensitized RBCs and free bilirubin</span></li><li><span class="reveal-text">Risks: electrolyte disturbances, thrombocytopenia, infection, NEC</span></li></ul>
+                        </div>
+                    </div>
+                    <div class="progress-bar w-full my-4"></div>
+                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">Why is the infant's eyes covered during phototherapy?</div><div class="flip-card-back">To prevent retinal damage from intense blue light.</div></div></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Quiz → Unlock Nursing Care</button>
+                </div>
+            </section>
+
+            <!-- Section 5: Nursing Care & Complications -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Nursing Care & Complications</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <p class="font-bold">Nursing interventions during phototherapy:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Frequent eye checks (patches secure, no crusting)</span></li><li><span class="reveal-text">Monitor temperature (avoid hyper/hypothermia)</span></li><li><span class="reveal-text">Encourage frequent breastfeeding (every 2–3 hr) to enhance excretion</span></li><li><span class="reveal-text">Assess hydration (wet diapers, mucous membranes)</span></li><li><span class="reveal-text">Document stool color (green, seedy – normal)</span></li></ul>
+                        </div>
+                        <div>
+                            <p class="font-bold">Complications of severe hyperbilirubinemia:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Acute bilirubin encephalopathy (lethargy, poor feeding, hypertonia, opisthotonos)</span></li><li><span class="reveal-text">Kernicterus (chronic, irreversible: choreoathetosis, hearing loss, dental dysplasia, upward gaze palsy)</span></li></ul>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 p-3 rounded-xl mt-4">
+                        <p class="font-bold">Key nursing priority:</p>
+                        <p class="reveal-text">Prevent bilirubin neurotoxicity through early identification, timely phototherapy, and adequate hydration/feeding.</p>
+                    </div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Quiz → Unlock Prevention & Parent Education</button>
+                </div>
+            </section>
+
+            <!-- Section 6: Prevention & Parent Education -->
+            <section id="prevention" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Prevention & Parent Education</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <p class="font-bold">Prevention strategies:</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">Early and frequent breastfeeding (avoid dehydration)</span></li><li><span class="reveal-text">Universal bilirubin screening before discharge</span></li><li><span class="reveal-text">Identify high‑risk infants (preterm, Coombs+, bruising)</span></li><li><span class="reveal-text">Rh immunoprophylaxis for Rh‑negative mothers</span></li></ul>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <p class="font-bold">Parent discharge teaching (JAUNDICE mnemonic):</p>
+                            <ul class="list-disc pl-5"><li><span class="reveal-text">J – Jaundice progression (head to toe)</span></li><li><span class="reveal-text">A – Alertness (lethargy, poor feeding)</span></li><li><span class="reveal-text">U – Urine (dark urine) / stools (pale)</span></li><li><span class="reveal-text">N – Notify provider if concerned</span></li><li><span class="reveal-text">D – Daily weight, adequate wet diapers</span></li><li><span class="reveal-text">I – Intensity of yellow color</span></li><li><span class="reveal-text">C – Call for appointment</span></li><li><span class="reveal-text">E – Early follow‑up within 48 hours of discharge</span></li></ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('prevention')" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Quiz → Unlock Mnemonics</button>
+                </div>
+            </section>
+
+            <!-- Mnemonics & Review -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-black">Mnemonics & Quick Review</h2>
+                    <div class="grid md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-amber-100 p-4 rounded-xl"><span class="font-black">Pathologic jaundice causes:</span> <span class="reveal-text">"HEMOLYSIS" – Hemolysis (ABO/Rh), Enzymopathy (G6PD), Metabolic (hypothyroid), Obstruction (biliary atresia), Liver (hepatitis), Infection (sepsis), Small bowel (pyloric stenosis).</span></div>
+                        <div class="bg-amber-100 p-4 rounded-xl"><span class="font-black">Phototherapy nursing care:</span> <span class="reveal-text">"E.H.F.S." – Eyes covered, Hydration, Frequent feeds, Stool monitoring.</span></div>
+                        <div class="bg-amber-100 p-4 rounded-xl"><span class="font-black">Kernicterus signs (chronic):</span> <span class="reveal-text">"C.H.U.D." – Choreoathetosis, Hearing loss, Upward gaze palsy, Dental dysplasia.</span></div>
+                        <div class="bg-amber-100 p-4 rounded-xl"><span class="font-black">Kramer zones progression:</span> <span class="reveal-text">Face → Chest → Abdomen → Arms/Thighs → Palms/Soles.</span></div>
+                    </div>
+                    <button onclick="openQuiz('final_quiz')" class="mt-6 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl text-lg">🏆 Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- Final exam placeholder -->
+            <section id="final_quiz_sec" class="content-section hidden text-center p-12"><i class="fa-solid fa-graduation-cap text-6xl text-amber-400"></i><h2 class="text-3xl font-black mt-4">Final Comprehensive Exam</h2><button onclick="openQuiz('final_quiz')" class="mt-6 bg-slate-800 text-white px-10 py-4 rounded-full text-xl">Start 50‑Item Exam</button></section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 overflow-auto">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-2xl font-black mb-4"></h2>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="w-full bg-bili text-white py-3 rounded-xl mt-4 font-bold">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-4 p-4 bg-slate-100 rounded-xl"></div>
+        </div>
+    </div>
+
+    <script>
+        // QUIZ DATA (10 questions each section)
+        const quizzes = {
+            definition: { title: "Definition & Physiology", next: "causes", questions: [
+                {q: "Physiologic jaundice in a term newborn typically appears after:", options:["Birth (first 6 hours)","First 24 hours","24–48 hours of age","After 5 days"], ans:2},
+                {q: "The normal peak bilirubin level in physiologic jaundice is around:", options:["5 mg/dL","8–10 mg/dL","12–15 mg/dL",">20 mg/dL"], ans:1},
+                {q: "Which factor contributes to neonatal hyperbilirubinemia?", options:["Increased RBC lifespan","Enhanced conjugation","Enterohepatic circulation","Mature UDP‑glucuronosyltransferase"], ans:2},
+                {q: "Direct (conjugated) bilirubin >2 mg/dL suggests:", options:["Physiologic jaundice","Hemolytic disease","Hepatobiliary obstruction or sepsis","Breast milk jaundice"], ans:2},
+                {q: "Jaundice that persists beyond 2 weeks in a term infant is:", options:["Normal","Pathologic","Always breast milk jaundice","Requires immediate exchange transfusion"], ans:1},
+                {q: "The enzyme deficient in Crigler‑Najjar syndrome is:", options:["Glucose‑6‑phosphate dehydrogenase","UDP‑glucuronosyltransferase","Aminotransferase","Amylase"], ans:1},
+                {q: "Approximately what percentage of term newborns develop visible jaundice?", options:["20%","40%","60%","80%"], ans:2},
+                {q: "Bilirubin is a breakdown product of:", options:["Hemoglobin (heme)","Myoglobin","Albumin","Fibrinogen"], ans:0},
+                {q: "Indirect bilirubin is:", options:["Water‑soluble, conjugated","Fat‑soluble, unconjugated","Excreted directly in urine","Non‑toxic"], ans:1},
+                {q: "A newborn with jaundice in the first 24 hours should be evaluated for:", options:["Physiologic jaundice","Pathologic jaundice (hemolytic disease, sepsis)","Breast milk jaundice","Normal variant"], ans:1}
+            ] },
+            causes: { title: "Causes & Risk Factors", next: "assessment", questions: [
+                {q: "The most common cause of hemolytic disease in newborns is:", options:["Rh incompatibility","ABO incompatibility","G6PD deficiency","Spherocytosis"], ans:1},
+                {q: "Breast milk jaundice typically:", options:["Appears in first 24 hours","Peaks at day 5–7 and can last 12 weeks","Requires discontinuation of breastfeeding","Causes kernicterus if untreated"], ans:1},
+                {q: "Which of the following increases the risk of severe hyperbilirubinemia?", options:["Gestational age >40 weeks","Cephalohematoma","Exclusive formula feeding","Maternal age >35"], ans:1},
+                {q: "G6PD deficiency is an X‑linked disorder that can cause:", options:["Increased conjugation","Acute hemolytic anemia with oxidative stress","Biliary atresia","Hypothyroidism"], ans:1},
+                {q: "A newborn with bruising from vacuum delivery is at risk for:", options:["Physiologic jaundice","Pathologic jaundice due to breakdown of extravascular blood","Breast milk jaundice","Crigler‑Najjar"], ans:1},
+                {q: "Premature infants are more prone to hyperbilirubinemia because:", options:["Lower RBC mass","Reduced hepatic conjugation and slower gut motility","Mature glucuronyl transferase","Decreased enterohepatic circulation"], ans:1},
+                {q: "Pyloric stenosis can cause jaundice due to:", options:["Hemolysis","Decreased caloric intake and dehydration (impaired conjugation)","Bile duct obstruction","Sepsis"], ans:1},
+                {q: "A positive direct Coombs test indicates:", options:["Physiologic jaundice","Hemolytic disease (antibody‑mediated)","Liver disease","Breast milk jaundice"], ans:1},
+                {q: "Which ethnic group has the highest incidence of G6PD deficiency?", options:["Northern European","African, Mediterranean, Asian","Hispanic","Native American"], ans:1},
+                {q: "Risk factor for breastfeeding failure jaundice is:", options:["Frequent feeding","Poor latch and weight loss >10%","Supplementation with water","Late preterm"], ans:1}
+            ] },
+            assessment: { title: "Assessment & Diagnosis", next: "management", questions: [
+                {q: "Kramer zone 5 (palms and soles) corresponds to bilirubin level approximately:", options:["5–8 mg/dL","8–10 mg/dL","12–15 mg/dL",">15 mg/dL"], ans:3},
+                {q: "The gold standard for bilirubin measurement is:", options:["Transcutaneous bilirubin","Total serum bilirubin","Urine bilirubin","Clinical jaundice"], ans:1},
+                {q: "Phototherapy is initiated when TSB exceeds:", options:["5 mg/dL","Age‑specific thresholds (AAP 2022 nomogram)","10 mg/dL regardless of age","15 mg/dL"], ans:1},
+                {q: "A term newborn at 48 hours with TSB 14 mg/dL. According to AAP low‑risk curve, phototherapy is:", options:["Indicated","Not indicated","Requires exchange transfusion","Cannot determine"], ans:0},
+                {q: "Which test differentiates unconjugated vs conjugated hyperbilirubinemia?", options:["Total bilirubin","Direct bilirubin fraction","Coombs test","Reticulocyte count"], ans:1},
+                {q: "An elevated direct bilirubin (>2 mg/dL or >20% of total) suggests:", options:["Hemolytic disease","Cholestasis or hepatobiliary disease","Physiologic jaundice","Breast milk jaundice"], ans:1},
+                {q: "Transcutaneous bilirubin (TcB) is most reliable:", options:["Before phototherapy","After phototherapy","In preterm infants","For conjugated hyperbilirubinemia"], ans:0},
+                {q: "The hour‑specific bilirubin nomogram is used to:", options:["Diagnose kernicterus","Determine need for phototherapy based on risk factors","Predict breastfeeding success","Assess liver function"], ans:1},
+                {q: "A newborn with jaundice and pale stools should raise suspicion for:", options:["Biliary atresia","ABO incompatibility","G6PD deficiency","Physiologic jaundice"], ans:0},
+                {q: "A Coombs‑positive infant with rising bilirubin likely has:", options:["ABO or Rh hemolytic disease","Crigler‑Najjar","Biliary atresia","Sepsis"], ans:0}
+            ] },
+            management: { title: "Phototherapy & Exchange Transfusion", next: "nursing", questions: [
+                {q: "The wavelength of light most effective for phototherapy is:", options:["400–430 nm (violet)","430–490 nm (blue)","500–560 nm (green)","600–700 nm (red)"], ans:1},
+                {q: "During phototherapy, the infant's eyes should be covered to prevent:", options:["Conjunctivitis","Retinal damage","Cataracts","Corneal abrasion"], ans:1},
+                {q: "Double volume exchange transfusion replaces approximately how much blood volume?", options:["50 mL/kg","85 mL/kg","170 mL/kg","250 mL/kg"], ans:2},
+                {q: "Which blood product is used for exchange transfusion in ABO incompatibility?", options:["O negative packed RBCs","O negative reconstituted whole blood (or O negative PRBC with AB plasma)","Infant's own blood","Maternal blood"], ans:1},
+                {q: "Complication of exchange transfusion includes:", options:["Hypocalcemia","Thrombocytopenia","Necrotizing enterocolitis","All of the above"], ans:3},
+                {q: "A rebound in bilirubin after phototherapy is:", options:["Always pathologic","Normal within 12–24 hours; recheck","Requires exchange transfusion","Indicates liver failure"], ans:1},
+                {q: "Fiberoptic blanket phototherapy advantages include:", options:["No eye covering needed","Allows more parent bonding","Lower risk of dehydration","All of the above"], ans:3},
+                {q: "Phototherapy converts bilirubin to:", options:["Urobilinogen","Lumirubin (excretable)","Biliverdin","Conjugated bilirubin"], ans:1},
+                {q: "Discontinuing phototherapy when TSB falls below threshold is:", options:["Immediately after single reading","After two readings 12 hours apart below threshold","At discharge only","Never"], ans:1},
+                {q: "Exchange transfusion is indicated when:", options:["TSB >25 mg/dL any age","TSB approaching exchange threshold despite intensive phototherapy","Parental request","Direct bilirubin >2"], ans:1}
+            ] },
+            nursing: { title: "Nursing Care & Complications", next: "prevention", questions: [
+                {q: "During phototherapy, the nurse should monitor for:", options:["Hypothermia or hyperthermia","Dehydration","Increased stool frequency","All of the above"], ans:3},
+                {q: "To prevent dehydration in a jaundiced newborn under phototherapy, the nurse should:", options:["Restrict fluids","Encourage breastfeeding every 2–3 hours and assess output","Give plain water","Decrease feeding"], ans:1},
+                {q: "Early signs of acute bilirubin encephalopathy include:", options:["Opisthotonos","Lethargy, poor feeding, high‑pitched cry","Seizures","Choreoathetosis"], ans:1},
+                {q: "Kernicterus is characterized by:", options:["Hearing loss","Upward gaze palsy","Cerebral palsy (choreoathetosis)","All of the above"], ans:3},
+                {q: "A newborn under phototherapy has loose green stools. This is:", options:["Concerning for NEC","Normal due to bilirubin excretion","Sign of infection","Indication to stop phototherapy"], ans:1},
+                {q: "The nurse should assess hydration by:", options:["Number of wet diapers (≥4 in 24 hours)","Skin turgor","Mucous membranes","All of the above"], ans:3},
+                {q: "If a newborn's temperature rises above 38.5°C during phototherapy, the nurse should:", options:["Turn off lights immediately","Increase hydration, move infant further from light, notify provider","Administer antipyretics","Place ice pack"], ans:1},
+                {q: "Parents should be taught to recognize signs of worsening jaundice such as:", options:["Yellowing of the sclera","Poor feeding and lethargy","High‑pitched cry","All of the above"], ans:3},
+                {q: "After phototherapy, the infant may experience:", options:["Rash (transient)","Diarrhea","Bronze baby syndrome (if direct hyperbilirubinemia)","All of the above"], ans:3},
+                {q: "The most important nursing action to prevent kernicterus is:", options:["Early discharge","Serial bilirubin measurements and timely phototherapy","Exclusive formula feeding","Keeping infant under radiant warmer"], ans:1}
+            ] },
+            prevention: { title: "Prevention & Parent Education", next: "mnemonics", questions: [
+                {q: "Universal bilirubin screening before discharge is recommended to:", options:["Reduce readmission for jaundice","Increase formula feeding","Save money","Prevent breastfeeding"], ans:0},
+                {q: "Early and frequent breastfeeding prevents jaundice by:", options:["Providing antibodies","Promoting meconium passage and reducing enterohepatic circulation","Increasing bilirubin production","Decreasing liver maturity"], ans:1},
+                {q: "A mother who is Rh‑negative and unsensitized should receive Rh immune globulin at:", options:["28 weeks and within 72 hours postpartum if infant is Rh‑positive","Only at delivery","Only in next pregnancy","At conception"], ans:0},
+                {q: "Parents of a jaundiced newborn should be advised to:", options:["Stop breastfeeding","Place infant in sunlight","Monitor for alertness and feed every 2–3 hours","Give water"], ans:2},
+                {q: "Which infant is at highest risk for severe hyperbilirubinemia requiring early follow‑up?", options:["Term, breastfed, no bruising","Premature, bruising, East Asian descent","Formula fed, well appearing","Birth weight >4 kg"], ans:1},
+                {q: "A follow‑up bilirubin check within 48 hours of discharge is especially important for infants discharged before:", options:["24 hours of age","48 hours of age","72 hours of age","96 hours of age"], ans:0},
+                {q: "The ‘JAUNDICE’ mnemonic for parents includes:", options:["J – Jaundice progression","U – Urine dark","C – Call provider","All of the above"], ans:3},
+                {q: "A healthy term newborn with a low risk profile should have a repeat bilirubin if discharged at 24 hours:", options:["Within 24 hours","Within 48 hours","Within 72 hours","No follow‑up needed"], ans:1},
+                {q: "Which is NOT a recommended strategy to prevent breastfeeding jaundice?", options:["Assess latch and feeding","Encourage 8–12 feeds/day","Avoid formula supplementation","Give water between feeds"], ans:3},
+                {q: "Parental education should emphasize that sun exposure:", options:["Is a safe and effective treatment","Is not recommended (ineffective, risk of overheating/sunburn)","Replaces phototherapy","Should be done daily"], ans:1}
+            ] }
+        };
+        // Build final 50 items (10 from each of the first 5 core sections)
+        let finalSet = [];
+        for(let s of ['definition','causes','assessment','management','nursing']) {
+            finalSet = finalSet.concat(quizzes[s].questions.slice(0,10));
+        }
+        while(finalSet.length < 50) finalSet.push({q:"The most effective way to prevent bilirubin neurotoxicity is:", options:["Early hospital discharge","Timely phototherapy and hydration","Formula feeding","Antibiotics"], ans:1});
+        quizzes['final_quiz'] = { title: "Final 50-Item Exam: Hyperbilirubinemia", next: null, questions: finalSet };
+
+        let unlockedSections = ['home'];
+        function unlockFirstSection() { if(!unlockedSections.includes('definition')) { unlockedSections.push('definition'); updateSidebarUI(); } showSection('definition'); }
+        function showSection(s) { if(!unlockedSections.includes(s) && s!=='home') { alert("Complete the current section's quiz (≥75%) to unlock the next content."); return; } document.querySelectorAll('.content-section').forEach(el=>el.classList.add('hidden')); document.getElementById(s)?.classList.remove('hidden'); if(window.innerWidth<768) document.getElementById('sidebar').classList.add('hidden'); document.querySelector('main').scrollTop=0; }
+        function updateSidebarUI() { document.querySelectorAll('.nav-btn').forEach(btn=>{ let sec=btn.id.replace('btn-',''); let locked=!unlockedSections.includes(sec) && sec!=='home'; if(locked){ btn.classList.add('locked-section'); btn.querySelector('.fa-lock')?.classList.remove('hidden'); btn.querySelector('.nav-icon')?.classList.add('hidden'); } else { btn.classList.remove('locked-section'); btn.querySelector('.fa-lock')?.classList.add('hidden'); btn.querySelector('.nav-icon')?.classList.remove('hidden'); } }); }
+        let currentQuiz=null;
+        function openQuiz(sec) { currentQuiz=sec; let qd=quizzes[sec]; document.getElementById('quiz-title').innerText=qd.title; let container=document.getElementById('quiz-questions-container'); container.innerHTML=''; qd.questions.forEach((q,idx)=>{ let html=`<div class="border p-3 rounded mb-3"><p class="font-bold">${idx+1}. ${q.q}</p>`; q.options.forEach((opt,oi)=>{ html+=`<label class="block"><input type="radio" name="q${idx}" value="${oi}"> ${opt}</label>`; }); html+=`<div class="feedback-${idx} text-sm mt-1"></div></div>`; container.innerHTML+=html; }); document.getElementById('quiz-modal').classList.remove('hidden'); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() { let qd=quizzes[currentQuiz]; let score=0; for(let i=0;i<qd.questions.length;i++){ let sel=document.querySelector(`input[name="q${i}"]:checked`); let correct=sel && parseInt(sel.value)===qd.questions[i].ans; if(correct) score++; let fb=document.querySelector(`.feedback-${i}`); if(fb){ let ansText=qd.questions[i].options[qd.questions[i].ans]; fb.innerHTML=correct?`<span class="text-green-600">✔ Correct</span>`:`<span class="text-red-600">✘ Wrong. Correct: ${ansText}</span>`; } } let pct=score/qd.questions.length*100; let resDiv=document.getElementById('quiz-result-container'); document.getElementById('quiz-submit-btn').classList.add('hidden'); resDiv.classList.remove('hidden'); if(pct>=75){ if(currentQuiz==='final_quiz'){ resDiv.innerHTML=`<div class="text-green-700 text-center font-bold">🎉 Score ${score}/${qd.questions.length} (${pct}%) – Hyperbilirubinemia Mastery Achieved!</div><button onclick="closeQuiz()" class="mt-2 bg-slate-800 text-white p-2 rounded w-full">Close</button>`; return; } if(qd.next && !unlockedSections.includes(qd.next)){ unlockedSections.push(qd.next); if(qd.next==='mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); } resDiv.innerHTML=`<div class="text-green-700">✅ Passed! ${score}/${qd.questions.length} (${pct}%)</div><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-2 bg-green-600 text-white p-2 rounded w-full">Unlock ${qd.next.charAt(0).toUpperCase()+qd.next.slice(1)}</button>`; } else { resDiv.innerHTML=`<div class="text-red-600">❌ Failed (${pct}%). Need 75%.</div><button onclick="openQuiz('${currentQuiz}')" class="mt-2 bg-slate-600 text-white p-2 rounded w-full">Try Again</button>`; } }
+        function toggleRecallMode() { let active=!document.body.classList.contains('recall-mode'); let toggle=document.getElementById('recall-toggle'), knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-bili-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-bili-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { let s=document.getElementById('sidebar'); s.classList.toggle('hidden'); }
+        window.addEventListener('load', function() {
+            new Chart(document.getElementById('biliGraph'), { type:'line', data:{ labels:['0','12h','24h','48h','72h','96h','5d','7d','10d'], datasets:[{ label:'Physiologic (term)', data:[0,2,5,9,12,10,7,5,3], borderColor:'#d97706', fill:false, tension:0.3 }, { label:'Pathologic (high risk)', data:[0,6,12,18,22,24,22,18,12], borderColor:'#dc2626', fill:false, tension:0.3 }] }, options:{ scales:{ y:{ title:{ display:true, text:'Bilirubin (mg/dL)' }, min:0, max:25 } } } });
+            updateSidebarUI();
+            document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function() { if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); }));
+        });
+    </script>
+</body>
+</html>
